@@ -211,6 +211,13 @@
     options snd-hda-intel patch=darterpro-hda-jack.fw
   '';
 
+  # FHS shebangs: envfs is a FUSE fs over /bin and /usr/bin that resolves
+  # each lookup against the *calling process's* PATH, so third-party scripts
+  # hardcoded to #!/bin/bash (or /usr/bin/python3 etc.) run unmodified.
+  # /bin/sh and /usr/bin/env keep their usual NixOS symlinks. Processes with
+  # a minimal PATH (some systemd units, cron) won't find anything extra.
+  services.envfs.enable = true;
+
   # Trackpad: ignore it while typing, and switch it off entirely when an
   # external mouse is plugged in (same as macbookpro).
   services.libinput.touchpad = {
