@@ -15,9 +15,12 @@
   # onboarding tooling can write to it. ~/.ssh/config is never a managed file
   # (`step ssh config` owns it); ssh.personalHosts links the personal hosts
   # into ~/.ssh/config.d/ and appends an Include for them if it's missing.
-  home-manager.users.cwage = {
+  home-manager.users.cwage = { config, ... }: {
     imports = [ ../common/smallstep-tools.nix ];
     dotfiles.profile = "work";
     dotfiles.ssh.personalHosts = true;
+    # Work-only agent rules, picked up by every repo under ~/git/smallstep.
+    home.file."git/smallstep/CLAUDE.md".source =
+      config.lib.file.mkOutOfStoreSymlink "/home/cwage/git/cwage/ai/rules/work-smallstep.md";
   };
 }

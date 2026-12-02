@@ -75,10 +75,16 @@
               home-manager.users.cwage = { pkgs, config, ... }: {
                 imports = [ dotfiles.homeManagerModules.default ];
                 home.stateVersion = "24.05";
+                # Agent config lives in the private cwage/ai repo; see its
+                # README for what links where. Out-of-store so edits are live.
                 home.file.".claude/CLAUDE.md".source =
-                  config.lib.file.mkOutOfStoreSymlink "/home/cwage/git/cwage/ai/AGENT.md";
+                  config.lib.file.mkOutOfStoreSymlink "/home/cwage/git/cwage/ai/rules/core.md";
                 home.file.".codex/AGENTS.md".source =
-                  config.lib.file.mkOutOfStoreSymlink "/home/cwage/git/cwage/ai/AGENT.md";
+                  config.lib.file.mkOutOfStoreSymlink "/home/cwage/git/cwage/ai/rules/core.md";
+                home.file.".claude/output-styles".source =
+                  config.lib.file.mkOutOfStoreSymlink "/home/cwage/git/cwage/ai/claude/output-styles";
+                home.file."git/cwage/CLAUDE.md".source =
+                  config.lib.file.mkOutOfStoreSymlink "/home/cwage/git/cwage/ai/rules/personal.md";
               };
             }
           ] ++ extraModules;
