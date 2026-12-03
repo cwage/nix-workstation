@@ -4,9 +4,13 @@
 {
   imports = [
     ./configuration.nix
+    ../common/work-browser.nix
   ];
 
   networking.hostName = "darterpro";
+
+  # "Profile 1" is the work Brave profile; Slack links open there.
+  workBrowser.braveProfile = "Profile 1";
 
   # Same arrangement as macbookpro: this is the Smallstep machine, so the
   # tooling goes on the main account rather than a separate one, and awesome
