@@ -34,5 +34,6 @@
     awscli2 # Run Anywhere on AWS
     skopeo # image copy/inspect for air-gap bundles
     shellcheck
+    shfmt
   ];
 }

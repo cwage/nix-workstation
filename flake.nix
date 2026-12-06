@@ -30,9 +30,17 @@
     # TEMP: pinned to NixOS/nixos-hardware#1934 (rebased T2 patches for 6.18.55+).
     # Revert to github:NixOS/nixos-hardware once that PR merges.
     nixos-hardware.url = "github:soopyc/nixos-hardware/7082b484432124bd8d53790a11b808429b73fb6b";
+
+    # QEMU/KVM + swtpm + xorriso on PATH and UEFI firmware at a stable path,
+    # for booting throwaway TPM-equipped VMs. Packages only, no services. Its
+    # NixOS module builds from the host's pkgs; see the repo's README.
+    qemu-vtpm = {
+      url = "github:cwage/qemu-vtpm";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, dotfiles, nix-index-database, nixos-hardware, ... }:
+  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, dotfiles, nix-index-database, nixos-hardware, qemu-vtpm, ... }:
   let
     system = "x86_64-linux";
     pkgs = nixpkgs.legacyPackages.${system};
@@ -95,8 +103,11 @@
 
         # System76 Darter Pro (darp11-b). Stock kernel handles all of its
         # hardware, so no nixos-hardware module; host options live in
-        # hosts/darterpro.
-        darterpro = mkHost { hostname = "darterpro"; };
+        # hosts/darterpro. qemu-vtpm is here for the Smallstep VM lab tooling.
+        darterpro = mkHost {
+          hostname = "darterpro";
+          extraModules = [ qemu-vtpm.nixosModules.default ];
+        };
 
         # MacBookPro16,1 (Apple T2). apple-t2 brings the patched kernel,
         # firmware, audio, touchbar and suspend params; host options live in
