@@ -120,6 +120,26 @@
         "type": "github"
       }
     },
+    "qemu-vtpm": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796579621,
+        "narHash": "sha256-AB+CQrAB13mqpVIZIhvGRTFNhMcyg+S/uVW/BlJo0AM=",
+        "owner": "cwage",
+        "repo": "qemu-vtpm",
+        "rev": "81932d5b5acd8bc6097ae04f937d5942775c689c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cwage",
+        "repo": "qemu-vtpm",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "dotfiles": "dotfiles",
@@ -127,7 +147,8 @@
         "nix-index-database": "nix-index-database",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_2",
-        "nixpkgs-unstable": "nixpkgs-unstable"
+        "nixpkgs-unstable": "nixpkgs-unstable",
+        "qemu-vtpm": "qemu-vtpm"
       }
     }
   },
