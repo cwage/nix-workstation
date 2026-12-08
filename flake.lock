@@ -2,11 +2,11 @@
   "nodes": {
     "dotfiles": {
       "locked": {
-        "lastModified": 1796064872,
-        "narHash": "sha256-aIEqUh7Ga6HVy0+iWhIlNmorcNZ/dcz2mopnqgmzQ+0=",
+        "lastModified": 1796747583,
+        "narHash": "sha256-sx+z/dC9xiuK1/wwmYt2+slVysFZjz2iR+W0PhBAn1A=",
         "owner": "cwage",
         "repo": "dotfiles",
-        "rev": "ac4ce75bef7275472df2b734f447fa36be96bea6",
+        "rev": "73e1c266082cc0dc416e4d8fe2ea1d9b69449bdc",
         "type": "github"
       },
       "original": {
