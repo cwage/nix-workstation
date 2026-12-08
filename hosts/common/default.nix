@@ -281,6 +281,13 @@ in
   # nix-index with prebuilt database + comma (run any nixpkgs binary with ", cmd")
   programs.nix-index-database.comma.enable = true;
 
+  # direnv: per-directory environments from .envrc (run `direnv allow` once
+  # per file). The NixOS module is used rather than Home Manager's because it
+  # installs the bash hook via /etc/bashrc; ~/.bashrc is a plain file from the
+  # dotfiles repo, which Home Manager's shell integration can't inject into.
+  # nix-direnv (on by default here) adds a cached `use flake` for devShells.
+  programs.direnv.enable = true;
+
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
   # programs.mtr.enable = true;
