@@ -146,7 +146,6 @@ in
     # Basics
     vim
     tmux
-    mosh
     (callPackage ../../pkgs/linear-cli.nix { })
     (callPackage ../../pkgs/ntn.nix { })
 
@@ -298,6 +297,10 @@ in
 
   # OpenSSH daemon
   services.openssh.enable = true;
+
+  # Mosh. No daemon: the client logs in over SSH and starts a per-session
+  # mosh-server. The module installs the package and opens UDP 60000-61000.
+  programs.mosh.enable = true;
 
   # Flatpak (for apps like ncspot, Zoom)
   services.flatpak.enable = true;
