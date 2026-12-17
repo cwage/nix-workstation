@@ -5,8 +5,9 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
     # Fast-moving packages (coding agents that need frequent updates for new
-    # model support) come from unstable via unstableOverlay below. Everything
-    # else stays on the stable release above.
+    # model support) come from unstable via unstableOverlay below, as does
+    # step-agent, which 26.05 doesn't have. Everything else stays on the stable
+    # release above.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
@@ -53,6 +54,7 @@
       in {
         claude-code = unstable.claude-code;
         codex = unstable.codex;
+        step-agent = unstable.step-agent; # not packaged in 26.05
       });
   in
   {

@@ -18,7 +18,7 @@ sudo nixos-rebuild switch --flake .#<host>
 ## Architecture
 - `flake.nix` — Entry point, defines inputs (nixpkgs, home-manager, dotfiles) and one `mkHost` entry per machine
 - `hosts/<host>/` — Host-specific config (default.nix, configuration.nix, hardware-configuration.nix)
-- `hosts/common/` — `default.nix` is the shared desktop every host imports. Optional feature sets are sibling modules imported per host: `homelab.nix` (WireGuard + NFS), `gaming.nix`, `sdr.nix`, `android.nix`. Put new host-agnostic-but-optional things in their own module here rather than growing `default.nix`.
+- `hosts/common/` — `default.nix` is the shared desktop every host imports. Optional feature sets are sibling modules imported per host: `homelab.nix` (WireGuard + NFS), `gaming.nix`, `sdr.nix`, `android.nix`, `step-agent.nix` (vendored from Smallstep; don't edit in place). Put new host-agnostic-but-optional things in their own module here rather than growing `default.nix`.
 - Dotfiles managed via a separate flake at ~/git/cwage/dotfiles, imported as a Home Manager module. It selects `.Xresources.<hostname>` / `.xsession.<hostname>` by hostname, so **every new host needs those two files added there**.
 
 ## Migration Notes (from ansible)
@@ -28,7 +28,7 @@ sudo nixos-rebuild switch --flake .#<host>
 - **ufw is unnecessary** — NixOS has networking.firewall built-in.
 
 ## Updating Packages
-The system tracks the stable NixOS release (`nixos-26.05`), with home-manager on the matching `release-26.05` branch — the two must always move together. Fast-moving packages that need frequent updates (currently `claude-code` and `codex`) come from `nixos-unstable` via `unstableOverlay` in `flake.nix`; add to that overlay rather than moving the whole system to unstable. All inputs are pinned via `flake.lock`. To update:
+The system tracks the stable NixOS release (`nixos-26.05`), with home-manager on the matching `release-26.05` branch — the two must always move together. Fast-moving packages that need frequent updates (currently `claude-code` and `codex`) come from `nixos-unstable` via `unstableOverlay` in `flake.nix`, as does `step-agent`, which stable doesn't package; add to that overlay rather than moving the whole system to unstable. All inputs are pinned via `flake.lock`. To update:
 
 ```bash
 # Update all flake inputs (nixpkgs, nixpkgs-unstable, home-manager, dotfiles)

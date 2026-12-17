@@ -5,12 +5,18 @@
   imports = [
     ./configuration.nix
     ../common/work-browser.nix
+    ../common/step-agent.nix
   ];
 
   networking.hostName = "darterpro";
 
   # "Profile 1" is the work Brave profile; Slack links open there.
   workBrowser.braveProfile = "Profile 1";
+
+  # Smallstep device agent. `settings` is left unset on purpose, so enrollment
+  # is interactive: the service stays idle until
+  # `sudo step-agent register <team>` writes /etc/step-agent/agent.yaml.
+  services.step-agent.enable = true;
 
   # Same arrangement as macbookpro: this is the Smallstep machine, so the
   # tooling goes on the main account rather than a separate one, and awesome

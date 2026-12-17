@@ -85,7 +85,7 @@ sudo nixos-rebuild switch --flake .#<host>
 
 ## Updating packages
 
-The system tracks the stable NixOS release (`nixos-26.05`), with home-manager on the matching `release-26.05` branch. A handful of fast-moving packages (currently `claude-code` and `codex`) come from `nixos-unstable` instead, via `unstableOverlay` in `flake.nix`. Every input is pinned to a specific commit via `flake.lock`. Nothing changes on your running system until you rebuild.
+The system tracks the stable NixOS release (`nixos-26.05`), with home-manager on the matching `release-26.05` branch. A handful of fast-moving packages (currently `claude-code` and `codex`) come from `nixos-unstable` instead, via `unstableOverlay` in `flake.nix`, as does `step-agent`, which the stable release doesn't package. Every input is pinned to a specific commit via `flake.lock`. Nothing changes on your running system until you rebuild.
 
 ```bash
 # Update all flake inputs (nixpkgs, nixpkgs-unstable, home-manager, dotfiles)
@@ -190,6 +190,7 @@ nix-workstation/
     │   ├── gaming.nix                 # Opt-in: Steam, Prismlauncher
     │   ├── sdr.nix                    # Opt-in: rtl-sdr/hackrf + radio tooling
     │   ├── android.nix                # Opt-in: Android SDK, emulator, JDK
+    │   ├── step-agent.nix             # Opt-in: Smallstep device agent (vendored module)
     │   └── smallstep-tools.nix        # Home Manager module: work tooling
     └── <host>/
         ├── default.nix                # Host entry point (hostname, HM imports)
