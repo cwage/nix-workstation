@@ -32,5 +32,11 @@
     # Work-only agent rules, picked up by every repo under ~/git/smallstep.
     home.file."git/smallstep/CLAUDE.md".source =
       config.lib.file.mkOutOfStoreSymlink "/home/cwage/git/cwage/ai/rules/work-smallstep.md";
+    # Same for Codex; .codex-root makes this the Codex project root (see the
+    # /etc/codex/config.toml note in flake.nix).
+    home.file."git/smallstep/AGENTS.md".source =
+      config.lib.file.mkOutOfStoreSymlink "/home/cwage/git/cwage/ai/rules/work-smallstep.md";
+    home.file."git/smallstep/.codex-root".text =
+      "Codex project root marker; see /etc/codex/config.toml.\n";
   };
 }
