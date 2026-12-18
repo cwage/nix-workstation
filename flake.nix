@@ -80,6 +80,16 @@
             nix-index-database.nixosModules.nix-index
             home-manager.nixosModules.home-manager
             {
+              # Codex only reads AGENTS.md from the project root down, and the
+              # root defaults to the nearest .git, so the layered rules in
+              # ~/git/cwage and ~/git/smallstep would never load. Use a marker
+              # file in those directories as the root instead. This is the
+              # system config layer; ~/.codex/config.toml stays unmanaged
+              # because Codex writes to it.
+              environment.etc."codex/config.toml".text = ''
+                project_root_markers = [".codex-root"]
+              '';
+
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
               home-manager.users.cwage = { pkgs, config, ... }: {
@@ -95,6 +105,10 @@
                   config.lib.file.mkOutOfStoreSymlink "/home/cwage/git/cwage/ai/claude/output-styles";
                 home.file."git/cwage/CLAUDE.md".source =
                   config.lib.file.mkOutOfStoreSymlink "/home/cwage/git/cwage/ai/rules/personal.md";
+                home.file."git/cwage/AGENTS.md".source =
+                  config.lib.file.mkOutOfStoreSymlink "/home/cwage/git/cwage/ai/rules/personal.md";
+                home.file."git/cwage/.codex-root".text =
+                  "Codex project root marker; see /etc/codex/config.toml.\n";
               };
             }
           ] ++ extraModules;
