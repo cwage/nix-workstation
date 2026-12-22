@@ -69,16 +69,26 @@
   services.autofs = {
     enable = true;
     autoMaster = ''
-      /mnt/nas /etc/auto.nas --timeout=300
+      /mnt/nas program:/etc/auto.nas --timeout=300
     '';
   };
 
-  environment.etc."auto.nas".text = ''
-    # Wildcard map: /mnt/nas/<share> → 10.10.15.4:/volume1/<share>
-    # Soft mount with aggressive timeouts for roaming laptop use.
-    # actimeo=60: attribute cache must outlive a directory listing, or every
-    # ls/stat pays one ~20ms VPN round trip per file (54s for 3.4k files at 3s)
-    * -fstype=nfs,soft,timeo=30,retrans=2,actimeo=60 10.10.15.4:/volume1/&
+  # Program map: autofs runs this with the looked-up name as $1 and mounts
+  # whatever entry it prints. It behaves as a wildcard
+  # (/mnt/nas/<share> → 10.10.15.4:/volume1/<share>), so share names stay out
+  # of this repo, except that dot-names are refused outright. A plain `*` map
+  # turns every lookup into a mount attempt, and tools that probe parent
+  # directories for dotfiles (direnv looking for /mnt/nas/.envrc at each
+  # prompt) then block ~11s while the mount of a nonexistent share fails.
+  #
+  # Soft mount with aggressive timeouts for roaming laptop use.
+  # actimeo=60: attribute cache must outlive a directory listing, or every
+  # ls/stat pays one ~20ms VPN round trip per file (54s for 3.4k files at 3s)
+  environment.etc."auto.nas".source = pkgs.writeShellScript "auto.nas" ''
+    case "$1" in
+      "" | .*) exit 1 ;;
+    esac
+    printf '%s\n' "-fstype=nfs,soft,timeo=30,retrans=2,actimeo=60 10.10.15.4:/volume1/$1"
   '';
 
   # Accept everything arriving over the WireGuard tunnel. WireGuard's
