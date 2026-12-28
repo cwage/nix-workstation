@@ -2,17 +2,15 @@
   description = "NixOS workstation configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
-    # Fast-moving packages (coding agents that need frequent updates for new
-    # model support) come from unstable via unstableOverlay below, as does
-    # step-agent, which 26.05 doesn't have. Everything else stays on the stable
-    # release above.
+    # Keep the coding agents and the existing step-agent build on unstable.
+    # The rest of the workstation tracks the stable release above.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
       # Must match the nixpkgs release branch above.
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -54,7 +52,7 @@
       in {
         claude-code = unstable.claude-code;
         codex = unstable.codex;
-        step-agent = unstable.step-agent; # not packaged in 26.05
+        step-agent = unstable.step-agent;
       });
   in
   {

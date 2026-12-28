@@ -85,7 +85,7 @@ sudo nixos-rebuild switch --flake .#<host>
 
 ## Updating packages
 
-The system tracks the stable NixOS release (`nixos-26.05`), with home-manager on the matching `release-26.05` branch. A handful of fast-moving packages (currently `claude-code` and `codex`) come from `nixos-unstable` instead, via `unstableOverlay` in `flake.nix`, as does `step-agent`, which the stable release doesn't package. Every input is pinned to a specific commit via `flake.lock`. Nothing changes on your running system until you rebuild.
+The system tracks the stable NixOS release (`nixos-26.11`), with Home Manager on the matching `release-26.11` branch. The `unstableOverlay` in `flake.nix` supplies `claude-code`, `codex`, and `step-agent` from `nixos-unstable`. Every input is pinned to a specific commit via `flake.lock`. Nothing changes on your running system until you rebuild.
 
 ```bash
 # Update all flake inputs (nixpkgs, nixpkgs-unstable, home-manager, dotfiles)
@@ -100,23 +100,18 @@ nix flake update nixpkgs
 
 To move another package to unstable, add it to `unstableOverlay` in `flake.nix`.
 
-### Moving to a new NixOS release
+A routine update stays on the configured release. To change releases, follow [Moving to a new NixOS release](#moving-to-a-new-nixos-release).
 
-Stable releases normally arrive around May and November. The [release notifier](hosts/common/release-notifier.nix) checks [endoflife.date](https://endoflife.date/nixos) about a minute after the timer starts and daily thereafter. When a newer stable release is available, each new interactive Bash shell shows the current release's support deadline. Shells only read the local cache, so the last notice remains available offline. To troubleshoot the check, inspect the service log.
-
-```bash
-journalctl -u nixos-release-notifier.service
-```
-
-To upgrade, change the `nixos-YY.MM` branch on the `nixpkgs` input and the `release-YY.MM` branch on the `home-manager` input together, then run `nix flake lock` and rebuild. Don't change `system.stateVersion` as part of a release upgrade. Prefer `nixos-rebuild boot` plus a reboot over `switch`, since core components like systemd change version.
-
-### Previewing what changed
+### Previewing routine package updates
 
 After updating `flake.lock`, build without activating, then use `nvd` to see a version diff (similar to `apt-get -s upgrade`):
 
 ```bash
-nixos-rebuild build --flake .#<host>
-nvd diff /run/current-system result
+nixos-rebuild build --flake ".#$(hostname)"
+```
+
+```bash
+nvd diff /run/current-system result | less -R
 ```
 
 To see *why* a package changed, `scripts/whatchanged.sh` takes each upgrade nvd lists (or the package names you pass it) and prints what on the system depends on it plus the nixpkgs commits between the old and new locked revisions that mention it, with PR links. The PR body is usually where the upstream changelog is linked. It compares `flake.lock` in HEAD against the working tree, so run it before committing the lock update:
@@ -126,17 +121,114 @@ scripts/whatchanged.sh            # every version change
 scripts/whatchanged.sh boringssl  # one package
 ```
 
-If you're happy with the changes:
+For a routine update, apply the reviewed changes and make them the boot default.
 
 ```bash
-sudo nixos-rebuild switch --flake .#<host>
+sudo nixos-rebuild switch --flake ".#$(hostname)"
 ```
 
-To roll back if something breaks:
+To undo that switch, include the flake target so the rebuild tool can find this configuration.
 
 ```bash
-sudo nixos-rebuild switch --rollback
+sudo nixos-rebuild switch --rollback --flake ".#$(hostname)"
 ```
+
+### Moving to a new NixOS release
+
+Stable releases normally arrive around May and November. The [release notifier](hosts/common/release-notifier.nix) checks [endoflife.date](https://endoflife.date/nixos) about a minute after the timer starts and daily thereafter. When a newer stable release is available, each new interactive Bash shell shows the current release's support deadline. Shells only read the local cache, so the last notice remains available offline. To troubleshoot the check, inspect the service log.
+
+```bash
+journalctl -u nixos-release-notifier.service
+```
+
+Run these commands from the repo root on the workstation you are upgrading. Each hostname matches its flake output. If the new inputs are already locked and checked, start at **step 2**.
+
+#### 1. Prepare the release branch
+
+Read the [NixOS release notes](https://nixos.org/manual/nixos/stable/release-notes) and the target release's notes in the [Home Manager manual](https://nix-community.github.io/home-manager/). Check for changes affecting boot, the desktop and services with persistent data. Back up important data before upgrading.
+
+On a feature branch, edit both inputs in `flake.nix` to use the same target version.
+
+| Input | Branch pattern | Example |
+| --- | --- | --- |
+| `nixpkgs` | `nixos-YY.MM` | `nixos-26.11` |
+| `home-manager` | `release-YY.MM` | `release-26.11` |
+
+Leave `system.stateVersion` and `home.stateVersion` alone. They control compatibility defaults for existing installations. Keep the unstable input and unrelated pins unchanged unless a migration requires otherwise.
+
+Refresh the changed inputs and review the lock diff for unrelated changes.
+
+```bash
+nix flake lock
+```
+
+```bash
+git diff -- flake.nix flake.lock
+```
+
+Evaluate all hosts before building.
+
+```bash
+nix flake check --no-build --no-write-lock-file
+```
+
+#### 2. Build and review
+
+Build as your normal user. This creates a `result` symlink and leaves the running system and boot menu alone. **Stop if the build fails.** An older `result` may still exist.
+
+```bash
+nixos-rebuild build --flake ".#$(hostname)"
+```
+
+Compare the successful build with the running system. Check the kernel, systemd, desktop and work tools for unexpected removals or downgrades. Press `q` to leave the pager.
+
+```bash
+nvd diff /run/current-system result | less -R
+```
+
+#### 3. Set the next boot and reboot
+
+Keep a known-good generation until the new release is verified. Use `boot` so the kernel and system services start together. Both `switch` and `test` would activate changes in the current session.
+
+```bash
+sudo nixos-rebuild boot --flake ".#$(hostname)"
+```
+
+If that fails, resolve the error before rebooting. Once it succeeds, save your work and reboot.
+
+```bash
+systemctl reboot
+```
+
+#### 4. Verify after login
+
+Confirm the target release and check for failed system and user services.
+
+```bash
+nixos-version
+```
+
+```bash
+systemctl --failed
+```
+
+```bash
+systemctl --user --failed
+```
+
+Check Wi-Fi, audio, suspend and your usual work tools. Open a fresh Bash shell to confirm the old release notice is gone.
+
+#### Recovery
+
+If the new generation fails to boot or log in, reboot and select the previous working generation. On `darterpro`, hold Space during startup to show systemd-boot. On the other hosts, use the NixOS generations submenu in GRUB.
+
+Booting an older entry is a one-time choice. If the failed upgrade is still the latest system generation and the previous one is the working generation, restore that previous boot default from the repo root.
+
+```bash
+sudo nixos-rebuild boot --rollback --flake ".#$(hostname)"
+```
+
+A rollback leaves the checkout and application data unchanged. Fix the configuration or return to the known-good revision before the next rebuild.
 
 ## Updating local packages (`pkgs/`)
 
