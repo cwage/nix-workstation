@@ -18,6 +18,7 @@ let
 in
 {
   imports = [
+    ./release-notifier.nix
     ./vaults.nix
   ];
 
