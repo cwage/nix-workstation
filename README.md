@@ -102,7 +102,13 @@ To move another package to unstable, add it to `unstableOverlay` in `flake.nix`.
 
 ### Moving to a new NixOS release
 
-Releases come out every May and November. To upgrade, change the `nixos-YY.MM` branch on the `nixpkgs` input and the `release-YY.MM` branch on the `home-manager` input together, then run `nix flake lock` and rebuild. Don't change `system.stateVersion` as part of a release upgrade. Prefer `nixos-rebuild boot` plus a reboot over `switch`, since core components like systemd change version.
+Stable releases normally arrive around May and November. The [release notifier](hosts/common/release-notifier.nix) checks [endoflife.date](https://endoflife.date/nixos) about a minute after the timer starts and daily thereafter. When a newer stable release is available, each new interactive Bash shell shows the current release's support deadline. Shells only read the local cache, so the last notice remains available offline. To troubleshoot the check, inspect the service log.
+
+```bash
+journalctl -u nixos-release-notifier.service
+```
+
+To upgrade, change the `nixos-YY.MM` branch on the `nixpkgs` input and the `release-YY.MM` branch on the `home-manager` input together, then run `nix flake lock` and rebuild. Don't change `system.stateVersion` as part of a release upgrade. Prefer `nixos-rebuild boot` plus a reboot over `switch`, since core components like systemd change version.
 
 ### Previewing what changed
 
@@ -185,6 +191,7 @@ nix-workstation/
 └── hosts/
     ├── common/
     │   ├── default.nix                # Shared desktop — every host imports this
+    │   ├── release-notifier.nix       # Stable release check and Bash notice
     │   ├── vaults.nix                 # gocryptfs vaults (imported by default.nix)
     │   ├── homelab.nix                # Opt-in: WireGuard tunnel + NFS shares
     │   ├── gaming.nix                 # Opt-in: Steam, Prismlauncher
