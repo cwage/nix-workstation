@@ -28,7 +28,7 @@ sudo nixos-rebuild switch --flake .#<host>
 - **ufw is unnecessary** — NixOS has networking.firewall built-in.
 
 ## Updating Packages
-The system tracks the stable NixOS release (`nixos-26.05`), with home-manager on the matching `release-26.05` branch — the two must always move together. Fast-moving packages that need frequent updates (currently `claude-code` and `codex`) come from `nixos-unstable` via `unstableOverlay` in `flake.nix`, as does `step-agent`, which stable doesn't package; add to that overlay rather than moving the whole system to unstable. All inputs are pinned via `flake.lock`. To update:
+The system tracks the stable NixOS release (`nixos-26.11`), with Home Manager on the matching `release-26.11` branch. The two must always move together. The `unstableOverlay` in `flake.nix` supplies `claude-code`, `codex`, and `step-agent` from `nixos-unstable`. Add packages that need faster updates to that overlay and keep the base system on stable. All inputs are pinned via `flake.lock`. To update:
 
 ```bash
 # Update all flake inputs (nixpkgs, nixpkgs-unstable, home-manager, dotfiles)
