@@ -289,7 +289,9 @@ nix-workstation/
     │   ├── gaming.nix                 # Opt-in: Steam, Prismlauncher
     │   ├── sdr.nix                    # Opt-in: rtl-sdr/hackrf + radio tooling
     │   ├── android.nix                # Opt-in: Android SDK, emulator, JDK
+    │   ├── kinesis.nix                # Opt-in: Kinesis Freestyle Pro key remaps
     │   ├── step-agent.nix             # Opt-in: Smallstep device agent (vendored module)
+    │   ├── smallstep-lab.nix          # Opt-in: local Smallstep lab (low ports, lab hostnames)
     │   └── smallstep-tools.nix        # Home Manager module: work tooling
     └── <host>/
         ├── default.nix                # Host entry point (hostname, HM imports)

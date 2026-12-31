@@ -6,6 +6,7 @@
     ./configuration.nix
     ../common/work-browser.nix
     ../common/step-agent.nix
+    ../common/smallstep-lab.nix
   ];
 
   networking.hostName = "darterpro";

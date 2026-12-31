@@ -10,6 +10,8 @@
 #   ./gaming.nix   Steam, Prismlauncher
 #   ./sdr.nix      rtl-sdr/hackrf udev rules + radio tooling
 #   ./android.nix  Android SDK, emulator, system images, JDK
+#   ./kinesis.nix  Kinesis Freestyle Pro external keyboard key remaps
+#   ./smallstep-lab.nix  Local Smallstep lab: low ports for rootless Docker, lab hostnames
 
 { config, lib, pkgs, ... }:
 

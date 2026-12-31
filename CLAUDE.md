@@ -18,7 +18,7 @@ sudo nixos-rebuild switch --flake .#<host>
 ## Architecture
 - `flake.nix` — Entry point, defines inputs (nixpkgs, home-manager, dotfiles) and one `mkHost` entry per machine
 - `hosts/<host>/` — Host-specific config (default.nix, configuration.nix, hardware-configuration.nix)
-- `hosts/common/` — `default.nix` is the shared desktop every host imports. Optional feature sets are sibling modules imported per host: `homelab.nix` (WireGuard + NFS), `gaming.nix`, `sdr.nix`, `android.nix`, `step-agent.nix` (vendored from Smallstep; don't edit in place). Put new host-agnostic-but-optional things in their own module here rather than growing `default.nix`.
+- `hosts/common/` — `default.nix` is the shared desktop every host imports. Optional feature sets are sibling modules imported per host: `homelab.nix` (WireGuard + NFS), `gaming.nix`, `sdr.nix`, `android.nix`, `kinesis.nix` (external keyboard remaps), `step-agent.nix` (vendored from Smallstep; don't edit in place), `smallstep-lab.nix` (unprivileged ports from 80 for rootless Docker + lab hostnames in `/etc/hosts`). Put new host-agnostic-but-optional things in their own module here rather than growing `default.nix`.
 - Dotfiles managed via a separate flake at ~/git/cwage/dotfiles, imported as a Home Manager module. It selects `.Xresources.<hostname>` / `.xsession.<hostname>` by hostname, so **every new host needs those two files added there**.
 
 ## Migration Notes (from ansible)

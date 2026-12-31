@@ -1,8 +1,8 @@
 # System76 Darter Pro (darp11-b) host-specific configuration.
 #
 # Shared workstation config comes from hosts/common. This machine is the
-# Smallstep work laptop, so it takes the homelab module (tunnel + NAS) but
-# skips gaming/SDR/Android.
+# Smallstep work laptop, so it takes the homelab module (tunnel + NAS) and the
+# Kinesis external keyboard remaps, but skips gaming/SDR/Android.
 #
 # Hardware notes (everything below "just works" on the stock kernel, no
 # nixos-hardware module needed — there is no darp11 profile upstream anyway):
@@ -23,6 +23,7 @@
   imports = [
     ../common
     ../common/homelab.nix
+    ../common/kinesis.nix
     ./hardware-configuration.nix
   ];
 
